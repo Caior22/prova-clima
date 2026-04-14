@@ -1,66 +1,71 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+
+import { useState } from "react";
+import SearchBar from "../../components/SearchBar";
+import WeatherCard from "../../components/WeatherCard";
+import Link from "next/link";
 
 export default function Home() {
+  const [weather, setWeather] = useState(null);
+
+  const API_KEY = process.env.NEXT_PUBLIC_WEATHER_KEY;
+
+  const getWeather = async (city) => {
+    if (!city) return;
+
+    const res = await fetch(
+      `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric&lang=pt_br`
+    );
+
+    const data = await res.json();
+
+    console.log("RESPOSTA API:", data);
+
+    setWeather(data);
+  };
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.js file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div style={styles.container}>
+      <h1 style={styles.title}>Clima App 🌤️</h1>
+
+      <SearchBar onSearch={getWeather} />
+
+      {weather && weather.main && (
+        <div style={styles.card}>
+          <WeatherCard data={weather} />
+
+          <Link href={`/cidade/${weather.name}`} style={styles.button}>
+            Ver detalhes →
+          </Link>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      )}
     </div>
   );
 }
+
+const styles = {
+  container: {
+    textAlign: "center",
+    padding: "40px",
+    fontFamily: "Arial",
+    background: "linear-gradient(135deg, #74ebd5, #acb6e5)",
+    minHeight: "100vh",
+  },
+  title: {
+    marginBottom: "20px",
+    color: "#fff",
+  },
+  card: {
+    marginTop: "20px",
+  },
+  button: {
+    display: "inline-block",
+    marginTop: "15px",
+    padding: "12px 22px",
+    background: "linear-gradient(135deg, #1e90ff, #00c6ff)",
+    color: "white",
+    borderRadius: "12px",
+    textDecoration: "none",
+    fontWeight: "bold",
+  },
+};
